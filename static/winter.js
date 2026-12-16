@@ -25,7 +25,7 @@
 
   var lang = (document.documentElement.lang || 'uz').slice(0, 2);
   var LBL = ({
-    uz: ['Qorni o\'chirish', 'Qorni yoqish'],
+    uz: ['Qorni öçiriş', 'Qorni yoqiş'],
     ru: ['Выключить снег', 'Включить снег'],
     en: ['Turn snow off', 'Turn snow on']
   })[lang] || ['Qorni o\'chirish', 'Qorni yoqish'];

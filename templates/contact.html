@@ -56,25 +56,25 @@
     e.preventDefault();
     var out=document.getElementById('cf-msgline'), btn=document.getElementById('cf-submit');
     if(btn.disabled) return;
-    if(document.getElementById('cf-hp').value){ out.textContent='{{ common.form_ok }}'; form.reset(); return; }
+    if(document.getElementById('cf-hp').value){ out.textContent={{ common.form_ok|tojson }}; form.reset(); return; }
     var name=document.getElementById('cf-name').value.trim();
-    if(!name){ out.textContent='{{ common.form_err_name }}'; return; }
+    if(!name){ out.textContent={{ common.form_err_name|tojson }}; return; }
     var contact=document.getElementById('cf-contact').value.trim();
     var clean=contact.replace(/[\s\-()]/g,'');
     if(!/^@[A-Za-z0-9_]{5,32}$/.test(clean) && !/^\+?\d{7,15}$/.test(clean)){
-      out.textContent='{{ common.form_err_contact }}';
+      out.textContent={{ common.form_err_contact|tojson }};
       document.getElementById('cf-contact').focus();
       return;
     }
     var body={name:name, phone:contact, project_type:document.getElementById('cf-type').value,
       message:document.getElementById('cf-msg').value.trim(), website:''};
-    btn.disabled=true; btn.style.opacity='.6'; out.textContent='{{ common.form_sending }}';
+    btn.disabled=true; btn.style.opacity='.6'; out.textContent={{ common.form_sending|tojson }};
     try{
       var r=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-      if(r.ok){ out.textContent='{{ common.form_ok }}'; form.reset(); if(typeof gtag==='function') gtag('event','generate_lead',{project_type:body.project_type}); }
-      else if(r.status===429){ out.textContent='{{ common.form_err_ratelimit }}'; }
-      else { out.textContent='{{ common.form_err_generic }}'; }
-    }catch(err){ out.textContent='{{ common.form_err_network }}'; }
+      if(r.ok){ out.textContent={{ common.form_ok|tojson }}; form.reset(); if(typeof gtag==='function') gtag('event','generate_lead',{project_type:body.project_type}); }
+      else if(r.status===429){ out.textContent={{ common.form_err_ratelimit|tojson }}; }
+      else { out.textContent={{ common.form_err_generic|tojson }}; }
+    }catch(err){ out.textContent={{ common.form_err_network|tojson }}; }
     finally{ btn.disabled=false; btn.style.opacity=''; }
   });
 })();

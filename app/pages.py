@@ -20,7 +20,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import func, select
 from starlette.routing import Match
 
-from . import faq_store, seo, services_store
+from . import alphabet, faq_store, seo, services_store
 from .content.markdown_lite import render_body
 from .config import settings
 from .content import LANGS
@@ -154,7 +154,7 @@ async def _base_ctx(request: Request, lang: str, path_by_lang: dict, title: str,
         "html_lang": seo.hreflang_code(lang).split("-")[0],
         "langs": LANGS,
         "lang_short": LANG_SHORT,
-        "lang_names": LANG_NAMES,
+        "lang_names": alphabet.convert_data(LANG_NAMES) if settings.NEW_UZ_ALPHABET else LANG_NAMES,
         "lang_urls": path_by_lang,
         "canonical": canonical,
         "alt_links": alt,
@@ -164,7 +164,9 @@ async def _base_ctx(request: Request, lang: str, path_by_lang: dict, title: str,
         "org": org,
         "nav": NAV[lang],
         "footer": FOOTER[lang],
-        "common": COMMON[lang],
+        # inline skriptlar (contact.html) ham shu matnlardan foydalanadi, HTML
+        # o'girgich esa skriptga tegmaydi — shuning uchun oldindan o'giriladi
+        "common": alphabet.convert_data(COMMON[lang]) if alphabet.enabled(lang) else COMMON[lang],
         "page_title": title,
         "page_desc": desc,
         "ga_id": settings.GA_MEASUREMENT_ID,
@@ -180,6 +182,14 @@ async def _base_ctx(request: Request, lang: str, path_by_lang: dict, title: str,
         "breadcrumbs": crumbs_nav,
         "noindex": noindex,
     }
+
+
+def _render(request: Request, name: str, ctx: dict, status_code: int = 200) -> HTMLResponse:
+    """Shablonni render qiladi; o'zbekcha sahifani yangi alifboga o'giradi."""
+    page = templates.get_template(name).render({**ctx, "request": request})
+    if alphabet.enabled(ctx["lang"]):
+        page = alphabet.convert_html(page)
+    return HTMLResponse(page, status_code=status_code)
 
 
 def _service_cards(lang: str, services: list) -> list:
@@ -239,7 +249,7 @@ async def services_index(request: Request, lang: str):
                      breadcrumbs=[(NAV[lang]["home"], f"/{lang}/"), (NAV[lang]["services"], None)])
     t_label = {"uz": "7 yo'nalish", "ru": "7 направлений", "en": "7 directions"}[lang]
     ctx.update(services=_service_cards(lang, services), t_h1=NAV[lang]["services"], t_intro=intro, t_label=t_label)
-    return templates.TemplateResponse(request, "services_index.html", ctx)
+    return _render(request, "services_index.html", ctx)
 
 
 @router.get("/{lang}/xizmatlar/{slug}/", response_class=HTMLResponse)
@@ -274,7 +284,7 @@ async def service_detail(request: Request, lang: str, slug: str):
         service_schema=seo.json_ld(seo.service_schema(s["h1"], s["value"], canonical_url, lang)),
         faq_schema=seo.json_ld(seo.faq_schema(faq_items)) if faq_items else None,
     )
-    return templates.TemplateResponse(request, "service_detail.html", ctx)
+    return _render(request, "service_detail.html", ctx)
 
 
 # ══════════ YECHIMLAR ══════════
@@ -299,7 +309,7 @@ async def solutions_index(request: Request, lang: str):
                   "intro": SOLUTIONS[k][lang]["intro"]} for k in SOLUTION_KEYS]
     t_label = {"uz": "3 soha", "ru": "3 отрасли", "en": "3 industries"}[lang]
     ctx.update(solutions=solutions, t_h1=NAV[lang]["solutions"], t_intro=intro, t_label=t_label)
-    return templates.TemplateResponse(request, "solutions_index.html", ctx)
+    return _render(request, "solutions_index.html", ctx)
 
 
 @router.get("/{lang}/yechimlar/{slug}/", response_class=HTMLResponse)
@@ -324,7 +334,7 @@ async def solution_detail(request: Request, lang: str, slug: str):
         s=s, related_services=related_services, related_cases=related_cases,
         faq_schema=seo.json_ld(seo.faq_schema(s["faq"])) if s.get("faq") else None,
     )
-    return templates.TemplateResponse(request, "solution_detail.html", ctx)
+    return _render(request, "solution_detail.html", ctx)
 
 
 # ══════════ PORTFOLIO ══════════
@@ -348,7 +358,7 @@ async def portfolio_index(request: Request, lang: str):
                      breadcrumbs=[(NAV[lang]["home"], f"/{lang}/"), (NAV[lang]["portfolio"], None)])
     t_label = {"uz": "Real loyihalar", "ru": "Реальные проекты", "en": "Real projects"}[lang]
     ctx.update(cases=_case_cards(lang, cases), t_h1=NAV[lang]["portfolio"], t_intro=intro, t_label=t_label)
-    return templates.TemplateResponse(request, "portfolio_index.html", ctx)
+    return _render(request, "portfolio_index.html", ctx)
 
 
 @router.get("/{lang}/portfolio/{slug}/", response_class=HTMLResponse)
@@ -377,7 +387,7 @@ async def portfolio_detail(request: Request, lang: str, slug: str):
                                   (c["title"], None)],
                      og_image=_abs_image(match["image"]))
     ctx.update(c={**c, "slug": slug, "image": match["image"]}, other_cases=_case_cards(lang, cases, exclude=match["key"]))
-    return templates.TemplateResponse(request, "portfolio_detail.html", ctx)
+    return _render(request, "portfolio_detail.html", ctx)
 
 
 # ══════════ FAQ ══════════
@@ -400,7 +410,7 @@ async def faq_page(request: Request, lang: str):
     ctx = await _base_ctx(request, lang, path_by_lang, title=seo_title, desc=desc,
                      breadcrumbs=[(NAV[lang]["home"], f"/{lang}/"), (NAV[lang]["faq"], None)])
     ctx.update(items=items, t_h1=title, t_label=t_label, faq_schema=seo.json_ld(seo.faq_schema(items)))
-    return templates.TemplateResponse(request, "faq.html", ctx)
+    return _render(request, "faq.html", ctx)
 
 
 # ══════════ BIZ HAQIMIZDA ══════════
@@ -419,7 +429,7 @@ async def about_page(request: Request, lang: str):
     # (TeamIn: name/role/photo) qo'shiladi.
     t_label = {"uz": "2023 yildan", "ru": "С 2023 года", "en": "Since 2023"}[lang]
     ctx.update(a=a, t_label=t_label, faq_schema=seo.json_ld(seo.faq_schema(a["entity_qa"])))
-    return templates.TemplateResponse(request, "about.html", ctx)
+    return _render(request, "about.html", ctx)
 
 
 @router.get("/{lang}/jamoa/", include_in_schema=False)
@@ -454,7 +464,7 @@ async def contact_page(request: Request, lang: str):
            "ru": "Опишите идею — свяжемся с вами в течение 24 часов.",
            "en": "Write down your idea — we'll get back to you within 24 hours."}[lang]
     ctx.update(t_h1=title, t_sub=sub, project_types=PROJECT_TYPE_OPTIONS[lang])
-    return templates.TemplateResponse(request, "contact.html", ctx)
+    return _render(request, "contact.html", ctx)
 
 
 # ══════════ MAXFIYLIK SIYOSATI / FOYDALANISH SHARTLARI ══════════
@@ -465,7 +475,7 @@ async def _legal_page(request: Request, lang: str, doc_key: str, docs: dict):
     ctx = await _base_ctx(request, lang, path_by_lang, title=doc["title"], desc=doc["meta"],
                      breadcrumbs=[(NAV[lang]["home"], f"/{lang}/"), (doc["h1"], None)])
     ctx.update(doc=doc, legal_label=LEGAL_LABEL[lang], updated_label=UPDATED_LABEL[lang], updated_date=UPDATED_DATE)
-    return templates.TemplateResponse(request, "legal.html", ctx)
+    return _render(request, "legal.html", ctx)
 
 
 # Har til o'z slug'iga ega (TZ 3.3) — {lang} path param emas, aks holda
@@ -566,7 +576,7 @@ async def blog_index(request: Request, lang: str):
                      breadcrumbs=[(NAV[lang]["home"], f"/{lang}/"), (NAV[lang]["blog"], None)],
                      noindex=not posts, hreflang_paths=hreflang_paths)
     ctx.update(posts=posts, t_h1=title, t_empty=empty)
-    return templates.TemplateResponse(request, "blog_index.html", ctx)
+    return _render(request, "blog_index.html", ctx)
 
 
 @router.get("/{lang}/blog/{slug}/", response_class=HTMLResponse)
@@ -620,7 +630,7 @@ async def blog_detail(request: Request, lang: str, slug: str):
             _abs_image(p.image) or "", lang,
             date_modified=(p.updated_at or p.created_at).date().isoformat())),
     )
-    return templates.TemplateResponse(request, "blog_detail.html", ctx)
+    return _render(request, "blog_detail.html", ctx)
 
 
 # ══════════ SITEMAP / ROBOTS ══════════
@@ -1097,4 +1107,4 @@ async def lang_404(request: Request, lang: str, full_path: str):
                      title=f"{COMMON[lang]['not_found_title']} — promtchi®",
                      desc=COMMON[lang]["not_found_body"])
     ctx.update(is_404=True)
-    return templates.TemplateResponse(request, "404.html", ctx, status_code=404)
+    return _render(request, "404.html", ctx, status_code=404)

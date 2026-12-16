@@ -90,7 +90,7 @@ from .schemas import (
     PostIn, RemoveEmailRequestIn, ResetPasswordIn, ReviewCodeIn, ReviewIn, ServiceIn,
     SetPrimaryRequestIn, TelegramAdminIn, TelegramSettingsIn,
 )
-from . import backup, crm_api, crm_service, crypto, faq_store, indexnow, pages, seo, services_store
+from . import alphabet, backup, crm_api, crm_service, crypto, faq_store, indexnow, pages, seo, services_store
 from . import crm_constants as crm
 from .telegram import bot
 from .loginguard import DEVICE_COOKIE, guard, human, read_device, set_device_cookie
@@ -574,6 +574,8 @@ async def get_content(request: Request, lang: str = "uz"):
         "cases": [{**c[lang], "slug": c["slugs"][lang]} for c in cases],
         "faq": await faq_store.get_items(lang, home_only=True),
     }
+    if alphabet.enabled(lang):
+        payload = alphabet.convert_data(payload)
     body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
     etag = '"%s"' % hashlib.sha256(body).hexdigest()[:32]
 
@@ -598,7 +600,14 @@ async def list_posts_public(request: Request):
                 .order_by(Post.created_at.desc(), Post.id.desc()).limit(50)
             )
             posts_cache.set(
-                [{**p.as_dict(), "slug": pages._slugify(p.title, p.id)} for p in res.scalars().all()], 0
+                [
+                    {
+                        **(alphabet.convert_data(p.as_dict()) if alphabet.enabled(p.lang) else p.as_dict()),
+                        # slug doim asl sarlavhadan — indekslangan URL o'zgarmasin
+                        "slug": pages._slugify(p.title, p.id),
+                    }
+                    for p in res.scalars().all()
+                ], 0
             )
 
     headers = {
@@ -1832,7 +1841,7 @@ async def create_review(
     code = payload.code.strip().upper()
     rc = await session.get(ReviewCode, code)
     if rc is None:
-        raise HTTPException(403, "Kod noto'g'ri. Fikr qoldirish uchun kod bizdan olinadi.")
+        raise HTTPException(403, "Kod notöğri. Fikr qoldiriş uçun kod bizdan olinadi.")
     if rc.used_at is not None:
         raise HTTPException(409, "Bu koddan allaqachon foydalanilgan.")
 

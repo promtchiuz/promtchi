@@ -197,6 +197,8 @@ def test_blog_cannibalization_fixup_redirects_old_to_new():
 # uchun HAR DOIM no-op edi (matn haqiqatda faq_items'da). Bu bo'lim yangi
 # "faq_items_linked_dup_unlink_v1" migratsiyasini va yangilangan seedni tekshiradi.
 
+from app.alphabet import to_new  # noqa: E402
+
 _AI_DUP_UZ = "AI chatbotni Telegram yoki saytga integratsiya qilasizmi?"
 _AI_CANONICAL_UZ = "AI chatbotni Telegram yoki saytga ulash mumkinmi?"
 _CRM_DUP_UZ = "Mavjud CRM yoki boshqa tizimlarga integratsiya qilasizmi?"
@@ -235,7 +237,7 @@ def test_ai_service_page_has_no_duplicate_faq_uz_ru_en(client):
     """/xizmatlar/ai/ sahifasida savol faqat BIR marta ko'rinishi kerak —
     faq_items'dagi deyarli bir xil ma'noli nusxa endi service_key="" bo'lgani
     uchun sahifaga chiqmasligi kerak."""
-    pairs = [("uz", _AI_DUP_UZ, _AI_CANONICAL_UZ), ("ru", _AI_DUP_RU, _AI_CANONICAL_RU),
+    pairs = [("uz", to_new(_AI_DUP_UZ), to_new(_AI_CANONICAL_UZ)), ("ru", _AI_DUP_RU, _AI_CANONICAL_RU),
              ("en", _AI_DUP_EN, _AI_CANONICAL_EN)]
     for lang, dup, canonical in pairs:
         html = client.get(f"/{lang}/xizmatlar/ai/").text
@@ -244,7 +246,7 @@ def test_ai_service_page_has_no_duplicate_faq_uz_ru_en(client):
 
 
 def test_crm_service_page_has_no_duplicate_faq_uz_ru_en(client):
-    pairs = [("uz", _CRM_DUP_UZ, _CRM_CANONICAL_UZ), ("ru", _CRM_DUP_RU, _CRM_CANONICAL_RU),
+    pairs = [("uz", to_new(_CRM_DUP_UZ), to_new(_CRM_CANONICAL_UZ)), ("ru", _CRM_DUP_RU, _CRM_CANONICAL_RU),
              ("en", _CRM_DUP_EN, _CRM_CANONICAL_EN)]
     for lang, dup, canonical in pairs:
         html = client.get(f"/{lang}/xizmatlar/crm/").text
