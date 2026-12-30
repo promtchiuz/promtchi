@@ -8,7 +8,7 @@
    3. Pastda to'planuvchi qor uyumi (sessionStorage — sahifalar orasida saqlanadi).
    4. Header ostida real girlyanda: sim + iliq LED, nur tarqalishi, miltillash.
    5. O'ng pastda aylanuvchi yorug'lik-konus archa (qorni yoqish/o'chirish tugmasi).
-   6. Logo va intro (loader) "P" harfi ustida Santa qalpoqchasi; intro'da ham qor.
+   6. Logo va intro (loader) "p" harfi ustida Santa qalpoqchasi; intro'da ham qor.
    Mavsum: 1-dekabr — 15-yanvar; ?winter=1 / ?winter=0 — majburan.
    prefers-reduced-motion: qor yog'maydi, chiroqlar va archa statik. */
 (function () {
@@ -54,7 +54,12 @@
     '.w-cap{position:absolute;pointer-events:none;z-index:3}' +
     '#w-lights{position:fixed;left:0;top:0;width:100%;height:48px;z-index:999;pointer-events:none;transition:opacity .3s}' +
     '.w-hat{position:fixed;top:0;left:0;z-index:1001;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform}' +
-    '.w-hat.on{opacity:1}#w-hat2{z-index:2002;transition:opacity .2s}' +
+    '.w-hat.on{opacity:1}' +
+    /* intro: qalpoq va qor harfning O'ZIDA turadi (bitta transform, bitta niqob) — hech qachon ortda qolmaydi.
+       Niqob tepaga kengaytirilgan, shuning uchun harflar chiqishda ham balandroq ketadi. */
+    '#w-hat2{position:absolute;z-index:4;will-change:auto;animation:w-in .3s ease both}@keyframes w-in{from{opacity:0}to{opacity:1}}' +
+    '.w-on #loader .l-mark span{overflow:visible;-webkit-clip-path:inset(-.45em -.4em 0);clip-path:inset(-.45em -.4em 0)}' +
+    '.w-on #loader.done .l-mark b{animation-name:w-lout}@keyframes w-lout{from{transform:translateY(0)}to{transform:translateY(-180%)}}' +
     '.w-hat svg{display:block;width:100%;height:100%;transform-origin:28% 88%;animation:w-sway 3.6s ease-in-out infinite}' +
     '@keyframes w-sway{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(-7deg)}}' +
     'body.menu-open .w-hat,body.modal-open .w-hat,body.menu-open #w-lights,body.modal-open #w-lights{opacity:0!important}' +
@@ -139,29 +144,19 @@
       hat.style.transform = 'translate(' + x + 'px,' + y + 'px)';
       hat.classList.toggle('on', vis);
     }
-    var hat2 = null, loaderP = null;
-    if (loader) {
-      loaderP = loader.querySelector('.l-mark b');
-      if (loaderP) hat2 = mkHat('w-hat2');
-    }
-    var hat2Gone = false, hat2DoneAt = 0;
-    function placeHat2() {
-      if (!hat2 || hat2Gone) return;
-      var done = loader.classList.contains('done');
-      if (done) {
-        if (!hat2DoneAt) hat2DoneAt = performance.now();
-        hat2.classList.remove('on');
-        if (performance.now() - hat2DoneAt > 600) { hat2Gone = true; hat2.remove(); }
-        return;
+    if (loader && !reduced) {
+      var loaderP = loader.querySelector('.l-mark b');
+      if (loaderP) {
+        var hat2 = mkHat('w-hat2'), hh = 0.5, hw = hh * 64 / 56;   // em
+        hat2.style.cssText = 'width:' + hw + 'em;height:' + hh + 'em;left:' + (-hw * 0.12) + 'em;top:' + (0.02 - hh * 0.45) + 'em;transform:rotate(-6deg)';
+        hat2.classList.add('on'); loaderP.appendChild(hat2);
       }
-      var r = loaderP.getBoundingClientRect(), m = loaderP.parentNode.getBoundingClientRect();
-      var settled = r.height > 0 && r.top - m.top < r.height * 0.12;
-      hat2.classList.toggle('on', settled);
-      if (!settled) return;
-      var fs = hat2.fs || (hat2.fs = parseFloat(getComputedStyle(loaderP).fontSize) || 100);
-      var h = fs * 0.5, w = h * 64 / 56;
-      hat2.style.width = w + 'px'; hat2.style.height = h + 'px';
-      hat2.style.transform = 'translate(' + Math.round(r.left - w * 0.12) + 'px,' + Math.round(r.top + fs * 0.02 - h * 0.45) + 'px) rotate(-6deg)';
+    }
+    var introEnd = 0;
+    function introOn(t) {
+      if (!loader) return false;
+      if (!introEnd && loader.classList.contains('done')) introEnd = t + 600;
+      return !introEnd || t < introEnd;
     }
 
     /* =================== GIRLYANDA =================== */
@@ -357,7 +352,7 @@
       last = t;
       ++slow;
       // moslashuvchan sifat: kuchsiz qurilmada FPS tushsa — bezakni yengillashtiramiz
-      if (!fpsT0 || (hat2 && !hat2Gone) || t - last0 > 250) { fpsT0 = t; fpsN = 0; }
+      if (!fpsT0 || introOn(t) || t - last0 > 250) { fpsT0 = t; fpsN = 0; }
       last0 = t;   // intro va tab almashish hisobga olinmaydi
       fpsN++;
       if (t - fpsT0 > 3000) {
@@ -365,7 +360,6 @@
         if (fps < 45 && quality > 0 && !document.hidden) { quality--; deco = quality ? 3 : 4; snow.degrade(); }
       }
       if (slow < 240 ? slow % 15 === 0 : slow % 120 === 0) setTimeout(function () { placeLights(); placeHat(); }, 0);
-      if (hat2) placeHat2();
       if (slow % deco === 0) { drawLights(t); drawTree(t); }
       snow.frame(t, dt);
     }
@@ -386,10 +380,11 @@
 
       /* ---- glif profillari: har harfning ustun bo'yicha yuqori chegarasi ---- */
       var oc = document.createElement('canvas'), ox = oc.getContext('2d', { willReadFrequently: true });
-      var PCACHE = {}, MCACHE = {}, GC = 2;   // GC — profil ustuni kengligi (px)
+      var PCACHE = {}, MCACHE = {};
       function fontOf(cs) { return cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; }
       // shrift hali yuklanmagan bo'lsa canvas zaxira shriftda o'lchaydi — keshlamaymiz
-      function fontReady(font) { try { return !document.fonts || document.fonts.check(font); } catch (e) { return true; } }
+      // (belgi bilan tekshiramiz: Ş, Ğ kabi harflar shriftning alohida latin-ext faylida keladi)
+      function fontReady(font, ch) { try { return !document.fonts || document.fonts.check(font, ch || 'H'); } catch (e) { return true; } }
       function ascentOf(font, fs) {
         if (MCACHE[font] != null) return MCACHE[font];
         if (!fontReady(font)) return null;
@@ -398,44 +393,49 @@
         var a = m.fontBoundingBoxAscent != null ? m.fontBoundingBoxAscent : fs * 0.9;
         return (MCACHE[font] = a);
       }
+      // Glifning ustun bo'yicha yuqori chegarasi (2x aniqlikda) va qor yotadigan tekis bo'laklar (runs)
       function profile(font, fs, ch) {
         var key = font + '|' + ch;
         if (PCACHE[key] !== undefined) return PCACHE[key];
-        if (!fontReady(font) || ascentOf(font, fs) == null) return null;
-        var pad = Math.ceil(fs * 0.35), base = Math.ceil(fs * 1.25);
+        if (!fontReady(font, ch) || ascentOf(font, fs) == null) return null;
+        var g = fs < 60 ? 1 : 2, Q = 2, pad = Math.ceil(fs * 0.35), base = Math.ceil(fs * 1.35);
         ox.font = font;
-        var w = Math.ceil(ox.measureText(ch).width + pad * 2), h = Math.ceil(fs * 1.7);
+        var w = Math.ceil(ox.measureText(ch).width + pad * 2), h = Math.ceil(fs * 1.8);
         if (w < 2 || h < 2) return (PCACHE[key] = null);
-        oc.width = w; oc.height = h;
+        oc.width = w * Q; oc.height = h * Q;
+        ox.setTransform(Q, 0, 0, Q, 0, 0);
         ox.font = font; ox.textBaseline = 'alphabetic'; ox.fillStyle = '#000';
         ox.fillText(ch, pad, base);
-        var data = ox.getImageData(0, 0, w, h).data, n = Math.ceil(w / GC);
-        var tops = new Float32Array(n), any = false;
-        for (var c = 0; c < n; c++) {
+        var WQ = w * Q, HQ = h * Q, GQ = g * Q, data = ox.getImageData(0, 0, WQ, HQ).data, n = Math.ceil(w / g);
+        var tops = new Float32Array(n), minTop = 0, c0 = -1, c1 = -1, x, y, c;
+        for (c = 0; c < n; c++) {
           var best = -1;
-          for (var y = 0; y < h && best < 0; y++) {
-            for (var xx = c * GC; xx < Math.min(w, c * GC + GC); xx++) {
-              if (data[(y * w + xx) * 4 + 3] > 110) { best = y; break; }
-            }
+          for (y = 0; y < HQ && best < 0; y++)
+            for (x = c * GQ; x < Math.min(WQ, c * GQ + GQ); x++) if (data[(y * WQ + x) * 4 + 3] > 110) { best = y; break; }
+          tops[c] = best < 0 ? NaN : best / Q - base;   // baseline'ga nisbatan (manfiy = yuqori)
+          if (best >= 0) { if (c0 < 0) c0 = c; c1 = c; if (tops[c] < minTop) minTop = tops[c]; }
+        }
+        if (c0 < 0) return (PCACHE[key] = null);
+        var bot = 0;
+        for (y = HQ - 1; y > base * Q && !bot; y--) for (x = 0; x < WQ; x++) if (data[(y * WQ + x) * 4 + 3] > 110) { bot = y / Q - base; break; }
+        // Qor faqat ~55 gradusdan yotiqroq joyda turadi. Tor bo'lak va harf ichidagi chuqurcha (J ilgagi) — qorsiz.
+        // Qalinlik: yumaloq yelkali yostiqcha (aylana yoyi), "uy tomi" emas.
+        var maxH = Math.max(4, Math.min(16, fs * 0.1)), lim = new Float32Array(n), st = new Float32Array(n), runs = [];
+        for (c = c0; c <= c1; c++) {
+          if (isNaN(tops[c])) continue;
+          var a = c; while (c < c1 && !isNaN(tops[c + 1]) && Math.abs(tops[c + 1] - tops[c]) < 1.5 * g) c++;
+          var wd = (c - a + 1) * g; if (wd < Math.max(4, fs * 0.08)) continue;
+          var lw = a > c0 && tops[a - 1] < tops[a] - fs * 0.06, rw = c < c1 && tops[c + 1] < tops[c] - fs * 0.06;
+          if (lw && rw && wd < fs * 0.22) continue;
+          var top = Math.min(maxH, wd * 0.34), R = Math.min(wd / 2, top * 1.35);
+          for (var i = a; i <= c; i++) {
+            var d = Math.min(R, (Math.min(i - a, c - i) + 0.5) * g), u = 1 - d / R;
+            lim[i] = top * Math.sqrt(1 - u * u);
+            st[i] = (tops[Math.max(a, i - 1)] + 2 * tops[i] + tops[Math.min(c, i + 1)]) / 4;
           }
-          tops[c] = best < 0 ? NaN : best - base;   // baseline'ga nisbatan (manfiy = yuqori)
-          if (best >= 0) any = true;
+          runs.push([a, c]);
         }
-        if (!any) return (PCACHE[key] = null);
-        // har ustun uchun chetgacha masofa → qor qalpog'ining yumaloq uchlari
-        var lim = new Float32Array(n);
-        for (var c2 = 0; c2 < n; c2++) {
-          if (isNaN(tops[c2])) continue;
-          var dl = 0, dr = 0;
-          while (c2 - dl - 1 >= 0 && !isNaN(tops[c2 - dl - 1]) && Math.abs(tops[c2 - dl - 1] - tops[c2 - dl]) < 3) dl++;
-          while (c2 + dr + 1 < n && !isNaN(tops[c2 + dr + 1]) && Math.abs(tops[c2 + dr + 1] - tops[c2 + dr]) < 3) dr++;
-          lim[c2] = Math.min(dl, dr) * GC;
-        }
-        var c0 = 0, c1 = n - 1, minTop = 0;
-        while (c0 < n && isNaN(tops[c0])) c0++;
-        while (c1 > 0 && isNaN(tops[c1])) c1--;
-        for (var c3 = c0; c3 <= c1; c3++) if (!isNaN(tops[c3]) && tops[c3] < minTop) minTop = tops[c3];
-        return (PCACHE[key] = { pad: pad, n: n, tops: tops, edge: lim, c0: c0, c1: c1, minTop: minTop });
+        return (PCACHE[key] = { g: g, pad: pad, n: n, tops: tops, st: st, lim: lim, runs: runs, maxH: maxH, c0: c0, c1: c1, minTop: minTop, bot: bot });
       }
 
       /* ---- nishonlar: sarlavhalar va intro harflari ---- */
@@ -467,19 +467,10 @@
         }
         targets = out;
       }
-      function lastCharRect(el) {
-        var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, lastN = null;
-        while ((n = w.nextNode())) if (n.data.trim()) lastN = n;
-        if (!lastN) return null;
-        var r = document.createRange(), i = lastN.data.replace(/\s+$/, '').length;
-        r.setStart(lastN, Math.max(0, i - 1)); r.setEnd(lastN, i);
-        var b = r.getBoundingClientRect(), pe = lastN.parentElement;
-        return { left: b.left, top: b.top, hov: !!(pe && pe.classList.contains('ch') && pe.matches(':hover')) };
-      }
       function buildLetters(el, fixed) {
         var res = [], sy = fixed ? 0 : scrollY, sx = fixed ? 0 : scrollX;
         var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node, range = document.createRange();
-        var csCache = new Map();
+        var csCache = new Map(), id = 0;
         while ((node = w.nextNode())) {
           var pe = node.parentElement; if (!pe) continue;
           var cs = csCache.get(pe);
@@ -488,35 +479,37 @@
           for (var i = 0; i < s.length; i++) {
             var ch = s[i];
             if (!okChar(ch)) continue;
+            id++;
             if (cs.up) ch = ch.toUpperCase(); else if (cs.low) ch = ch.toLowerCase();
             var pf = profile(cs.font, cs.fs, ch); if (!pf) continue;
             range.setStart(node, i); range.setEnd(node, i + 1);
             var rr = range.getClientRects()[0];
             if (!rr || rr.width < 1) continue;
-            var maxH = Math.max(4, Math.min(14, cs.fs * 0.1));
+            // har harfda biroz boshqacha qalinlik: bir xil harflar "shtamp" bo'lib ko'rinmasin
+            var lim = new Float32Array(pf.n), kv = 0.86 + 0.14 * Math.sin(id * 2.4), ph = id * 1.7;
+            for (var lc0 = 0; lc0 < pf.n; lc0++) lim[lc0] = pf.lim[lc0] * kv * (1 + 0.09 * Math.sin(lc0 * pf.g * 0.11 + ph));
             res.push({
-              x: rr.left + sx - pf.pad, base: rr.top + sy + ascentOf(cs.font, cs.fs),
-              pf: pf, maxH: maxH, h: new Float32Array(pf.n), src: pe, fixed: !!fixed, cool: 0, alpha: 1
+              x: rr.left + sx - pf.pad, base: rr.top + sy + ascentOf(cs.font, cs.fs), id: id, solo: pe.textContent.length === 1,
+              pf: pf, lim: lim, h: new Float32Array(pf.n), src: pe, fixed: !!fixed, cool: 0
             });
           }
         }
         return res;
       }
-      function seed(list, frac) {
-        for (var i = 0; i < list.length; i++) {
-          var L = list[i], pf = L.pf;
-          for (var c = 0; c < pf.n; c++) {
-            if (isNaN(pf.tops[c])) continue;
-            var lim = Math.min(L.maxH, pf.edge[c] * 0.55 + 0.6);
-            L.h[c] = lim * frac * (0.75 + 0.25 * Math.sin(c * 0.7 + i));
-          }
-        }
+      function seed(L, frac) { for (var c = 0; c < L.h.length; c++) L.h[c] = L.lim[c] * frac; }
+      // el ichidagi koordinatalar; tepadagi zaxira eng baland harf (Ğ, Й, i nuqtasi) + qor bo'yicha
+      function attach(el, S, list, r, sx, sy) {
+        var pt = 4, i;
+        for (i = 0; i < list.length; i++) pt = Math.max(pt, Math.ceil(r.top + sy - list[i].base - list[i].pf.minTop + list[i].pf.maxH * 1.1 + 3));
+        S.pt = pt;
+        for (i = 0; i < list.length; i++) { list[i].lx = list[i].x - r.left - sx + PADX; list[i].lb = list[i].base - r.top - sy + pt; list[i].S = S; }
+        S.list = list; ensureCanvas(el, S); paint(S);
       }
       /* Har sarlavhaning ICHIDA o'z canvas'i bor: qor matn bilan bitta qatlamda
          scroll bo'ladi va transform/opacity animatsiyalariga birga ergashadi —
          fixed canvas'dagidek bir kadr kechikib "uzilib qolmaydi". Faqat qor
          o'zgarganda qayta chiziladi. */
-      var PADX = 10, PADT = 18, CDPR = Math.min(window.devicePixelRatio || 1, 1.5);
+      var PADX = 10, CDPR = Math.min(window.devicePixelRatio || 1, 2);
       function ensureCanvas(el, S) {
         if (!S.cv) {
           S.cv = document.createElement('canvas');
@@ -525,11 +518,11 @@
         }
         if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
         if (S.cv.parentNode !== el) el.appendChild(S.cv);
-        var w = Math.ceil(el.offsetWidth + PADX * 2), h = Math.ceil(el.offsetHeight + PADT);
-        if (S.cw !== w || S.ch !== h) {
-          S.cw = w; S.ch = h;
+        var w = Math.ceil(el.offsetWidth + PADX * 2), h = Math.ceil(el.offsetHeight + S.pt);
+        if (S.cw !== w || S.ch !== h || S.cpt !== S.pt) {
+          S.cw = w; S.ch = h; S.cpt = S.pt;
           S.cv.width = Math.round(w * CDPR); S.cv.height = Math.round(h * CDPR);
-          S.cv.style.cssText = 'left:' + (-PADX - el.clientLeft) + 'px;top:' + (-PADT - el.clientTop) + 'px;width:' + w + 'px;height:' + h + 'px';
+          S.cv.style.cssText = 'left:' + (-PADX - el.clientLeft) + 'px;top:' + (-S.pt - el.clientTop) + 'px;width:' + w + 'px;height:' + h + 'px';
         }
         S.cv.style.visibility = '';
       }
@@ -541,6 +534,12 @@
         c.setTransform(CDPR, 0, 0, CDPR, 0, 0);
         c.clearRect(0, 0, S.cw, S.ch);
         for (var i = 0; i < S.list.length; i++) drawCap(c, S.list[i], S.list[i].lx, S.list[i].lb);
+      }
+      function moving(el) {
+        if (!el.getAnimations) return false;
+        return el.getAnimations({ subtree: true }).some(function (a) {
+          return a.playState === 'running' && a.effect && a.effect.getComputedTiming().endTime !== Infinity;
+        });
       }
       function measure() {
         var changed = false;
@@ -554,7 +553,7 @@
           if (el.querySelector('[data-split]')) {
             if (el.querySelector('[data-split]:not(.go)')) { S.goAt = 0; S.sig = ''; continue; }
             if (!S.goAt) S.goAt = performance.now();
-            if (performance.now() - S.goAt < 1600) continue;
+            if (performance.now() - S.goAt < 300) continue;
           }
           var vis = r.width > 0 && r.height > 0 && effOpacity(el) > 0.02;
           // Imzo: joy (transform bilan) + transformsiz o'lcham + matn. Harflarning o'z hover
@@ -575,18 +574,19 @@
           }
           if (!vis || S.active) continue;
           if (++S.stableN < 2) continue;
+          // harflar hali harakatda (chiqish, reveal) — joyiga tushgach o'lchaymiz
+          if (moving(el)) { S.stableN = 1; continue; }
           // kursor ostidagi harf ko'tarilgan bo'lishi mumkin — o'lchashni keyinga qoldiramiz
           if (el.querySelector(':hover')) { S.stableN = 1; continue; }
           var fresh = buildLetters(el, false);
-          var ox0 = r.left + scrollX, oy0 = r.top + scrollY;
-          for (var f = 0; f < fresh.length; f++) {
-            fresh[f].lx = fresh[f].x - ox0 + PADX; fresh[f].lb = fresh[f].base - oy0 + PADT; fresh[f].S = S;
+          var old = {}, k;
+          if (S.list) for (k = 0; k < S.list.length; k++) old[S.list[k].id] = S.list[k];
+          for (k = 0; k < fresh.length; k++) {
+            var o = old[fresh[k].id];
+            if (o && o.pf === fresh[k].pf) { fresh[k].h = o.h; fresh[k].cool = o.cool; } else seed(fresh[k], 0.3);
           }
-          if (S.list && S.list.length === fresh.length) {
-            for (var k = 0; k < fresh.length; k++) if (S.list[k].h.length === fresh[k].h.length) fresh[k].h = S.list[k].h;
-          } else seed(fresh, 0.18);
-          S.list = fresh; S.active = true; changed = true;
-          ensureCanvas(el, S); paint(S);
+          S.active = true; changed = true;
+          attach(el, S, fresh, r, scrollX, scrollY);
         }
         if (changed) rebuildActive();
       }
@@ -598,48 +598,38 @@
         }
       }
 
-      /* ---- intro (loader) harflari: har kadrda o'lchanadi ---- */
-      var LL = null, loaderGone = !loader;
+      /* ---- intro (loader) harflari: qor har harfning ichidagi canvas'da ---- */
+      var LL = [], loaderGone = !loader, loaderDone = 0;
       if (loader) {
-        var bs = loader.querySelectorAll('.l-mark b');
-        LL = [];
-        for (var bi = 1; bi < bs.length; bi++) LL.push({ el: bs[bi], list: null, grow: 0 });   // "P"da qalpoq
+        var bs = loader.querySelectorAll('.l-mark b:not(.dot)');
+        for (var bi = 0; bi < bs.length; bi++) LL.push({ el: bs[bi], S: { list: null }, grow: 0.3 });
         cv.classList.add('top');
       }
       function loaderFrame(dt) {
         if (loaderGone) return null;
-        var done = loader.classList.contains('done');
-        if (done) {
-          if (!LL.doneAt) LL.doneAt = performance.now();
-          if (performance.now() - LL.doneAt > 1300) { loaderGone = true; cv.classList.remove('top'); return null; }
+        if (loader.classList.contains('done')) {
+          if (!loaderDone) loaderDone = performance.now();
+          if (performance.now() - loaderDone > 1300) { loaderGone = true; cv.classList.remove('top'); }
+          return null;   // chiqishda qor harf bilan birga niqob ortiga ketadi
         }
         var out = [];
         for (var i = 0; i < LL.length; i++) {
-          var it = LL[i], b = it.el, r = b.getBoundingClientRect(), m = b.parentNode.getBoundingClientRect();
-          var settled = r.height > 0 && r.top - m.top < r.height * 0.12;   // harf niqob ichida joyiga chiqib bo'ldi
-          if (!it.list) {
-            if (!settled || done) continue;
-            it.list = buildLetters(b, true);
-            if (!it.list.length) { it.list = null; continue; }
-            seed(it.list, 0.05);
+          var it = LL[i], S = it.S, r = it.el.getBoundingClientRect();
+          if (!S.list) {
+            var fresh = r.height > 0 ? buildLetters(it.el, true) : [];
+            if (!fresh.length) continue;
+            seed(fresh[0], it.grow);
+            attach(it.el, S, fresh, r, 0, 0);
+            it.dx = fresh[0].x - r.left; it.dy = fresh[0].base - r.top;
           }
-          for (var k = 0; k < it.list.length; k++) {
-            var L = it.list[k];
-            // harf qayerda bo'lsa, qor ham o'sha yerda (chiqish animatsiyasida ham)
-            if (it.dx == null) { it.dx = L.x - r.left; it.dy = L.base - r.top; }
-            L.x = r.left + it.dx; L.base = r.top + it.dy;
-            L.alpha = done ? Math.max(0, L.alpha - dt * 5) : 1;
-            // tez o'sadi — intro qisqa
-            if (!done && it.grow < 1) {
-              it.grow = Math.min(1, it.grow + dt * 0.8);
-              for (var c = 0; c < L.h.length; c++) {
-                if (isNaN(L.pf.tops[c])) continue;
-                var lim = Math.min(L.maxH, L.pf.edge[c] * 0.55 + 0.6);
-                L.h[c] = Math.max(L.h[c], lim * 0.9 * it.grow * (0.8 + 0.2 * Math.sin(c * 0.9 + i)));
-              }
-            }
-            out.push(L);
+          var L = S.list[0]; L.x = r.left + it.dx; L.base = r.top + it.dy;
+          if (it.grow < 1) {   // tez qalinlashadi — intro qisqa
+            it.grow = Math.min(1, it.grow + dt * 0.45);
+            for (var c = 0; c < L.h.length; c++) L.h[c] = Math.max(L.h[c], L.lim[c] * it.grow);
+            S.dirty = true;
           }
+          if (S.dirty) paint(S);
+          out.push(L);
         }
         return out;
       }
@@ -713,17 +703,16 @@
         var pf = L.pf, n = pf.n;
         if (L.S) L.S.dirty = true;
         for (var k = -2; k <= 2; k++) {
-          var c = col + k; if (c < 0 || c >= n || isNaN(pf.tops[c])) continue;
-          var lim = Math.min(L.maxH, pf.edge[c] * 0.55 + 0.6);
-          L.h[c] = Math.min(lim, L.h[c] + amt * Math.exp(-k * k / 2.5));
+          var c = col + k; if (c < 0 || c >= n || !L.lim[c]) continue;
+          L.h[c] = Math.min(L.lim[c], L.h[c] + amt * Math.exp(-k * k / 2.5));
         }
         // qiyalik: qor baland ustundan qo'shni pastroq ustunga siljiydi
         for (var j = Math.max(1, col - 4); j < Math.min(n - 1, col + 5); j++) {
-          if (isNaN(pf.tops[j])) continue;
+          if (!L.lim[j]) continue;
           for (var d = -1; d <= 1; d += 2) {
-            var o = j + d; if (isNaN(pf.tops[o])) continue;
+            var o = j + d; if (!L.lim[o]) continue;
             var sj = pf.tops[j] - L.h[j], so = pf.tops[o] - L.h[o];
-            if (so - sj > 1.6) { var mv = (so - sj - 1.6) / 2; L.h[j] -= mv; L.h[o] += mv; }
+            if (so - sj > 1.6) { var mv = Math.min((so - sj - 1.6) / 2, L.h[j], Math.max(0, L.lim[o] - L.h[o])); L.h[j] -= mv; L.h[o] += mv; }
           }
         }
       }
@@ -733,10 +722,10 @@
           if (L.h[c] < 0.4 || cnt > 46) continue;
           var k = Math.max(1, Math.round(L.h[c] / 4));
           for (var z = 0; z < k && cnt <= 46; z++, cnt++) {
-            debris.push({ x: L.x + c * GC + (Math.random() - 0.5) * 2, y: L.base - (L.fixed ? 0 : sy) + pf.tops[c] - L.h[c] * Math.random(),
+            debris.push({ x: L.x + c * pf.g + (Math.random() - 0.5) * 2, y: L.base - (L.fixed ? 0 : sy) + pf.tops[c] - L.h[c] * Math.random(),
               vx: (Math.random() - 0.5) * 70 + mvx * 0.15, vy: -30 - Math.random() * 60, r: 0.7 + Math.random() * 1.6, o: 0.85 + Math.random() * 0.15 });
           }
-          c += 1;
+          if (pf.g > 1) c += 1; else c += 2;
         }
         L.h.fill(0);
         if (L.S) { L.S.dirty = true; L.S.urgent = true; }
@@ -762,16 +751,22 @@
       // Har kadr: kursor qaysi harf ustida bo'lsa — qorni silkitib tushiramiz va kursor
       // o'sha harf ustida turgan ekan, u yerda qor qayta o'smaydi (hover'da harf ko'tariladi,
       // qor esa havoda qolib ketmasligi kerak). Kursor ketgach 2.5 s kutib, sekin qaytadan.
+      // hover'da ko'tariladigan harf (hero .ch, footer): brauzer uni butun qutisi bo'yicha hover qiladi —
+      // glif ustidagi bo'sh joyda ham. Shuning uchun aynan o'sha elementga qarab silkitamiz.
+      var overs = [];
+      document.addEventListener('mouseover', function (e) { if (overs.length < 60) overs.push(e.target); }, { passive: true });
+      function knock(L, sy, lnow) {
+        for (var c = 0; c < L.h.length; c++) if (L.h[c] > 0.05) { shed(L, sy); break; }
+        L.cool = lnow + 2500;
+      }
       function hitAt(px, py, sy, lnow) {
         var cell = grid[Math.floor(px / GRID)]; if (!cell) return;
         for (var i = 0; i < cell.length; i++) {
           var L = cell[i], pf = L.pf;
-          if (px < L.x + pf.c0 * GC - 4 || px > L.x + (pf.c1 + 1) * GC + 4) continue;
+          if (px < L.x + pf.c0 * pf.g - 4 || px > L.x + (pf.c1 + 1) * pf.g + 4) continue;
           var yb = L.base - sy;
-          if (py < yb + pf.minTop - L.maxH - 10 || py > yb + 4) continue;
-          var mx0 = 0; for (var c = 0; c < pf.n; c++) if (L.h[c] > mx0) mx0 = L.h[c];
-          if (mx0 > 0.05) shed(L, sy);
-          L.cool = lnow + 2500;
+          if (py < yb + pf.minTop - pf.maxH - 10 || py > yb + pf.bot + 4) continue;
+          knock(L, sy, lnow);
         }
       }
       function cursorShed(sy, lnow) {
@@ -782,36 +777,44 @@
           for (var j = 0; j <= steps; j++) hitAt(s0[0] + dx * j / steps, s0[1] + dy * j / steps, sy, lnow);
         }
         mpath.length = 0;
+        var cur = mxp >= 0 && overs.length ? overs[overs.length - 1] : null;
+        if (cur) for (var q0 = 0; q0 < letters.length; q0++) if (letters[q0].solo && overs.indexOf(letters[q0].src) >= 0) knock(letters[q0], sy, lnow);
+        overs = cur ? [cur] : [];
         // 2) kursor turgan joy (scroll paytida ham harf kursor ostiga kelishi mumkin)
         if (mxp >= 0) hitAt(mxp, myp, sy, lnow);
       }
 
       /* ---- chizish ---- */
+      var sf = new Float32Array(1024);
       function drawCap(cx, L, bx, by) {
-        var pf = L.pf, n = pf.n, h = L.h, tops = pf.tops;
-        var c = 0;
-        while (c < n) {
-          while (c < n && (isNaN(tops[c]) || h[c] < 0.3)) c++;
-          if (c >= n) break;
-          var s0 = c;
-          while (c < n && !isNaN(tops[c]) && h[c] >= 0.3 && (c === s0 || Math.abs(tops[c] - tops[c - 1]) < 4)) c++;
-          var s1 = c - 1;
-          if (s1 - s0 < 1) continue;
-          for (var pass = 0; pass < 2; pass++) {
-            // 0: qalpoq ostidagi yumshoq soya (harf ustida chuqurlik beradi), 1: qorning o'zi
-            var oy = pass ? 0 : 1.3;
-            cx.beginPath();
-            cx.moveTo(bx + s0 * GC, by + tops[s0] + 0.6 + oy);
-            for (var i = s0; i <= s1; i++) cx.lineTo(bx + i * GC + GC / 2, by + tops[i] - h[i] + oy);
-            cx.lineTo(bx + s1 * GC + GC, by + tops[s1] + 0.6 + oy);
-            for (var j = s1; j >= s0; j--) cx.lineTo(bx + j * GC + GC / 2, by + tops[j] + 1 + oy);
-            cx.closePath();
-            cx.fillStyle = pass ? '#F4F8FD' : 'rgba(40,66,100,.26)'; cx.fill();
+        var pf = L.pf, g = pf.g, h = L.h, st = pf.st;
+        for (var q = 0; q < pf.runs.length; q++) {
+          var a = pf.runs[q][0], b = pf.runs[q][1], i, mx = 0, hi = 1e9, lo = -1e9;
+          for (i = a; i <= b; i++) {
+            var v = (h[Math.max(a, i - 1)] + 2 * h[i] + h[Math.min(b, i + 1)]) / 4;
+            sf[i] = v; if (v > mx) mx = v;
+            if (st[i] - v < hi) hi = st[i] - v; if (st[i] > lo) lo = st[i];
           }
-          // yuqori yaltiroq chegara
+          if (mx < 0.4) continue;
+          // harfga tushgan yumshoq soya: qattiq kontur emas, pastga so'nuvchi 3 qatlam
+          if (mx > 1.5) for (var k = 0; k < 3; k++) {
+            cx.beginPath();
+            for (i = a + 1; i < b; i++) cx[i === a + 1 ? 'moveTo' : 'lineTo'](bx + i * g + g / 2, by + st[i] + 1.1 + k * 1.1);
+            cx.strokeStyle = 'rgba(52,78,112,' + (0.13 - k * 0.04) + ')'; cx.lineWidth = 1.3; cx.stroke();
+          }
           cx.beginPath();
-          for (var m = s0; m <= s1; m++) cx[m === s0 ? 'moveTo' : 'lineTo'](bx + m * GC + GC / 2, by + tops[m] - h[m] + 0.5);
-          cx.strokeStyle = 'rgba(255,255,255,.95)'; cx.lineWidth = 0.8; cx.stroke();
+          cx.moveTo(bx + a * g, by + st[a] + 0.4);
+          var px = bx + a * g + g / 2, py = by + st[a] - sf[a]; cx.lineTo(px, py);
+          for (i = a + 1; i <= b; i++) {
+            var nx = bx + i * g + g / 2, ny = by + st[i] - sf[i];
+            cx.quadraticCurveTo(px, py, (px + nx) / 2, (py + ny) / 2); px = nx; py = ny;
+          }
+          cx.lineTo(px, py); cx.lineTo(bx + (b + 1) * g, by + st[b] + 0.4);
+          for (i = b; i >= a; i--) cx.lineTo(bx + i * g + g / 2, by + st[i] + Math.min(0.9, sf[i]));
+          cx.closePath();
+          var gr = cx.createLinearGradient(0, by + hi, 0, by + Math.min(lo, hi + mx * 2) + 1);
+          gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(0.5, '#F3F8FD'); gr.addColorStop(1, '#D5E2EF');
+          cx.fillStyle = gr; cx.fill();
         }
       }
       var pileGrad = null, pileGradH = 0;
@@ -1282,9 +1285,9 @@
         for (var gi = 0; gi < grid.length; gi++) grid[gi].length = 0;
         for (var i = 0; i < letters.length; i++) {
           var L = letters[i], y = L.base - sy;
-          if (y < -40 || y > H + 40) continue;
+          if (y + L.pf.bot < -40 || y + L.pf.minTop > H + 40) continue;
           // gorizontal to'r: parcha va kursor faqat o'z ustunidagi harflar bilan solishtiriladi
-          var g0 = Math.max(0, Math.floor(L.x / GRID)), g1 = Math.min(grid.length - 1, Math.floor((L.x + L.pf.n * GC) / GRID));
+          var g0 = Math.max(0, Math.floor(L.x / GRID)), g1 = Math.min(grid.length - 1, Math.floor((L.x + L.pf.n * L.pf.g) / GRID));
           for (var gg = g0; gg <= g1; gg++) grid[gg].push(L);
           if (L.cool > lnow) continue;
           vis.push(L);
@@ -1292,8 +1295,7 @@
           // atrof-muhitdan sekin qalinlashish (doim qor yog'yapti)
           var pf = L.pf, gr = dt * 8 * 0.0028;   // ~5 daqiqada to'ladi
           for (var c = (Math.random() * 3) | 0; c < pf.n; c += 3) {
-            if (isNaN(pf.tops[c])) continue;
-            var lim = Math.min(L.maxH, pf.edge[c] * 0.55 + 0.6);
+            var lim = L.lim[c];
             if (L.h[c] < lim) { L.h[c] = Math.min(lim, L.h[c] + lim * gr * (0.5 + Math.random())); if (L.S) L.S.dirty = true; }
           }
         }
@@ -1312,14 +1314,14 @@
             var landed = false;
             var cell = grid[Math.floor(x / GRID)] || NOGRID;
             for (var v = 0; v < cell.length && !landed; v++) {
-              var Lt = cell[v], col = Math.floor((x - Lt.x) / GC);
+              var Lt = cell[v], col = Math.floor((x - Lt.x) / Lt.pf.g);
               if (Lt.cool > lnow) continue;
               if (col < 0 || col >= Lt.pf.n || isNaN(Lt.pf.tops[col])) continue;
               var surf = Lt.base - sy + Lt.pf.tops[col] - Lt.h[col];
               if (p.py < surf && p.y >= surf) { landLetter(Lt, col, p.r * 0.1); landed = true; }
             }
             if (lv) for (var w2 = 0; w2 < lv.length && !landed; w2++) {
-              var Lw = lv[w2], c2 = Math.floor((x - Lw.x) / GC);
+              var Lw = lv[w2], c2 = Math.floor((x - Lw.x) / Lw.pf.g);
               if (c2 < 0 || c2 >= Lw.pf.n || isNaN(Lw.pf.tops[c2])) continue;
               var s2 = Lw.base + Lw.pf.tops[c2] - Lw.h[c2];
               if (p.py < s2 && p.y >= s2) { landLetter(Lw, c2, p.r * 0.4); landed = true; }
@@ -1352,12 +1354,6 @@
           var St = STORE.get(targets[a]);
           if (St && St.active && St.dirty && (St.urgent || growN % 6 === 3)) { St.urgent = false; paint(St); }
         }
-        if (lv) for (var b2 = 0; b2 < lv.length; b2++) {
-          if (lv[b2].alpha <= 0) continue;
-          cx.globalAlpha = lv[b2].alpha; drawCap(cx, lv[b2], lv[b2].x, lv[b2].base);
-        }
-        cx.globalAlpha = 1;
-
         plowTick(t, dt);
         drawPile(t);
         drawParticles(dt);
@@ -1379,10 +1375,16 @@
           rebuildActive();
         }
       }
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
+      // shrift (yoki uning latin-ext bo'lagi) kech kelsa — qayta o'lchaymiz
+      function refont() {
         PCACHE = {}; MCACHE = {}; collectTargets();
         for (var i = 0; i < targets.length; i++) { var S = STORE.get(targets[i]); if (S) { S.sig = ''; S.active = false; S.list = null; hideCanvas(S); } }
+        for (var j = 0; j < LL.length; j++) LL[j].S.list = null;
         rebuildActive();
+      }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
+        refont();
+        if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refont);
       });
       function degrade() {
         density *= 0.6;

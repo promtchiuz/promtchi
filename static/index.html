@@ -267,7 +267,8 @@ section{position:relative}
 /* char-split */
 .split .ch{display:inline-block;transform:translateY(115%) rotate(6deg);transition:transform .8s var(--ease)}
 .split.go .ch{transform:none}
-.split .wln{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em;margin-bottom:-.06em}
+/* tepadagi zaxira — Й, Ğ, Ö belgilari niqobda qirqilmasin */
+.split .wln{display:inline-block;overflow:hidden;vertical-align:top;padding:.24em 0 .06em;margin:-.24em 0 -.06em}
 
 /* ══════════ HERO ══════════ */
 .hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;
@@ -2209,6 +2210,6 @@ document.getElementById('contactForm').addEventListener('submit',async e=>{
 });
 
 </script>
-<script src="/static/winter.js?v=12" defer></script>
+<script src="/static/winter.js?v=13" defer></script>
 </body>
 </html>
