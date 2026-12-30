@@ -20,7 +20,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import func, select
 from starlette.routing import Match
 
-from . import alphabet, faq_store, seo, services_store
+from . import alphabet, brand, faq_store, seo, services_store
 from .content.markdown_lite import render_body
 from .config import settings
 from .content import LANGS
@@ -189,6 +189,7 @@ def _render(request: Request, name: str, ctx: dict, status_code: int = 200) -> H
     page = templates.get_template(name).render({**ctx, "request": request})
     if alphabet.enabled(ctx["lang"]):
         page = alphabet.convert_html(page)
+    page = brand.lowercase_name(page)
     return HTMLResponse(page, status_code=status_code)
 
 

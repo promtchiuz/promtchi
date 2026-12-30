@@ -105,7 +105,10 @@ p{margin:0 0 1em}
   padding:14px clamp(18px,4vw,40px);background:rgba(11,11,14,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:#fff}
 .brand img{border-radius:8px}
-.brand img.logo-h{width:auto;height:24px;border-radius:0}
+/* balandlik p harfi dumi va i nuqtasini ham qamraydi (belgi o'zi 24px) */
+.brand img.logo-h{width:auto;height:30.8px;margin:-3.4px 0;border-radius:0}
+/* brend nomi uppercase bloklar ichida ham doim kichik harfda: promtchi */
+.bn{text-transform:lowercase!important}
 .brand b{font-family:var(--anton);font-size:1.1rem;text-transform:uppercase}
 .site-nav{display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
 .site-nav a{display:inline-flex;align-items:center;gap:.4rem;position:relative;text-decoration:none;color:#fff;
@@ -401,17 +404,17 @@ section.sec.alt::before{content:'';position:absolute;inset:0 calc(50% - 50vw);ba
 .ft-meta a{text-decoration:none;display:inline-block;padding:10px 2px;margin:-10px -2px}
 .ft-meta a:hover{opacity:.85}
 /* footer wordmark — bosh sahifadagi .f-word bilan AYNAN bir xil: o'sha
-   font-size/line-height/margin va translateY(14%) (pastki qismi footer
-   overflow:hidden bilan qirqiladi). Har bir harf alohida hover'da
+   font-size/line-height/margin; padding-bottom — p harfining dumi footer
+   overflow:hidden'ida qirqilmasligi uchun. Har bir harf alohida hover'da
    ko'tariladi va acid rangga o'tadi (shuning uchun gradient-fill emas,
    oddiy rang — gradient bilan harf rangi o'zgarmaydi).
    Rangli qirra (to'q sariq/ko'k fringe) bo'lmasin: subpiksel matn
    tekislashini o'chirish uchun alohida kompozit qatlam + kulrang tekislash;
    text-shadow/filter/pseudo qatlamlar ham bloklanadi. */
-.ft-word{font-family:var(--anton);font-size:clamp(4.6rem,17.6vw,16rem);line-height:.78;text-transform:uppercase;
-  text-align:center;margin-top:2.2rem;letter-spacing:.01em;color:var(--w);
-  padding:0 clamp(18px,4vw,48px);
-  transform:translateY(14%) translateZ(0);will-change:transform;
+.ft-word{font-family:var(--anton);font-size:clamp(4.6rem,17.6vw,16rem);line-height:.78;
+  text-align:center;margin-top:calc(2.2rem + .11em);letter-spacing:.01em;color:var(--w);
+  padding:0 clamp(18px,4vw,48px) .17em;
+  transform:translateZ(0);will-change:transform;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
   text-shadow:none;filter:none;-webkit-text-stroke:0}
 .ft-word::before,.ft-word::after{content:none}

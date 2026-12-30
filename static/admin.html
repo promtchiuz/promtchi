@@ -48,7 +48,7 @@ a{color:inherit;text-decoration:none}
 .app{display:flex;width:100%;min-height:100vh}
 .sidebar{width:var(--sidebar);background:var(--blk);color:var(--w);display:flex;flex-direction:column;
   position:fixed;top:0;left:0;height:100vh;z-index:100;transition:transform .3s}
-.sidebar .logo{padding:1.5rem;font-family:var(--anton);font-size:1.5rem;text-transform:uppercase;
+.sidebar .logo{padding:1.5rem;font-family:var(--anton);font-size:1.5rem;
   border-bottom:1px solid rgba(255,255,255,.1);letter-spacing:.05em}
 .sidebar .logo span{color:var(--acid)}
 .sidebar nav{flex:1;padding:1rem 0;overflow-y:auto}
@@ -297,7 +297,7 @@ tr:hover td{background:rgba(217,255,63,.08)}
 <!-- ═══ LOGIN ═══ -->
 <div class="login-wrap" id="loginPage" style="display:none">
   <div class="login-card" id="loginCard">
-    <h1>promtchi<span style="color:var(--acid)">®</span></h1>
+    <h1 style="text-transform:none">promtchi<span style="color:var(--acid)">®</span></h1>
     <p>Admin panelga kirish uchun email va parolni kiriting.</p>
     <input type="email" id="loginEmail" placeholder="Email" autocomplete="username" style="margin-bottom:.7rem" autofocus>
     <input type="password" id="loginPass" placeholder="Parol" autocomplete="current-password">

@@ -99,3 +99,9 @@ def test_contact_form_messages_are_not_html_escaped(client):
     page = client.get("/uz/aloqa/").text
     script = page[page.index("getElementById('cform')"):]
     assert "&#39;" not in script[:script.index("</script>")]
+
+
+def test_dash_entities_survive():
+    from app.alphabet import convert_html
+
+    assert convert_html("<p>2023&ndash;2026 &mdash; ish</p>") == "<p>2023&ndash;2026 &mdash; iş</p>"

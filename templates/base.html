@@ -49,7 +49,7 @@
 <input type="checkbox" id="navToggle" class="nav-toggle" aria-hidden="true">
 <a class="skip-link" href="#main-content">{{ common.skip_to_content }}</a>
 <header class="site-hd">
-  <a class="brand" href="/{{ lang }}/"><img class="logo-h" src="/static/brand/promtchi-horizontal-animated.svg" alt="promtchi" width="155" height="26" decoding="async"></a>
+  <a class="brand" href="/{{ lang }}/"><img class="logo-h" src="/static/brand/promtchi-horizontal-animated.svg?v=2" alt="promtchi" width="140" height="31" decoding="async"></a>
   {% set nav_path = request.url.path %}
   {% macro cur(seg) %}{% if nav_path.startswith('/'~lang~'/'~seg~'/') %}aria-current="page"{% endif %}{% endmacro %}
   {# Menyu bosh sahifa bo'limlariga olib boradi (/uz/#section) — bosh
@@ -131,7 +131,7 @@
     <a href="{{ legal.privacy }}">{{ footer.privacy }}</a>
     <a href="{{ legal.terms }}">{{ footer.terms }}</a>
   </div>
-  <div class="ft-word" aria-hidden="true"><span>P</span><span>R</span><span>O</span><span>M</span><span>T</span><span>C</span><span>H</span><span>I</span></div>
+  <div class="ft-word" aria-hidden="true"><span>p</span><span>r</span><span>o</span><span>m</span><span>t</span><span>c</span><span>h</span><span>i</span></div>
 </footer>
 <script src="/static/site.js?v={{ asset_v }}" defer></script>
 <script src="/static/winter.js?v={{ asset_v }}" defer></script>

@@ -84,8 +84,11 @@ body.cur-on, body.cur-on *{cursor:none!important}
 /* cheksiz marqueelarga alohida GPU qatlami */
 .mq,.hero-bg .ghost,.badge{will-change:transform}
 
+/* brend nomi uppercase bloklar ichida ham doim kichik harfda: promtchi */
+.bn{text-transform:lowercase!important}
+
 /* ══════════ PRELOADER ══════════ */
-/* Intro: PROMTCHI. harflari niqob ostidan ketma-ket ko'tariladi, ostida
+/* Intro: promtchi. harflari niqob ostidan ketma-ket ko'tariladi, ostida
    ingichka progress chizig'i va hisoblagich. Yopilish: harflar yuqoriga chiqib
    ketadi, qora panel pastdan yuqoriga yig'iladi (clip-path) — ostidan hero.
    Qayta tashrif (html.intro-short): faqat tezroq logo, chiziqsiz. */
@@ -94,7 +97,7 @@ body.cur-on, body.cur-on *{cursor:none!important}
   transition:-webkit-clip-path .9s cubic-bezier(.76,0,.24,1) .45s,clip-path .9s cubic-bezier(.76,0,.24,1) .45s,visibility 0s 1.4s}
 #loader .l-in{display:flex;flex-direction:column;align-items:center;gap:clamp(18px,2.6vw,30px)}
 #loader .l-mark{display:flex;font-family:var(--anton);font-size:clamp(3rem,12vw,9.5rem);line-height:1;
-  text-transform:uppercase;letter-spacing:.01em;color:var(--w)}
+  letter-spacing:.01em;color:var(--w)}
 /* har harf o'z niqobida: span — overflow:hidden oyna, b — harakatlanuvchi harf */
 #loader .l-mark span{display:block;overflow:hidden;padding:.06em 0}
 #loader .l-mark b{display:block;font-weight:inherit;transform:translateY(115%);
@@ -138,7 +141,9 @@ header{position:fixed;top:0;left:0;right:0;z-index:1000;padding:clamp(14px,2.4vw
 .brand picture{display:block;flex:none}
 .brand img{width:34px;height:34px;border-radius:9px;flex:none}
 /* brend paketi: >_ gorizontal logo, kursor SVG ichida yonib-o'chadi */
-.brand img.logo-h{width:auto;height:26px;border-radius:0}
+/* balandlik p harfi dumi va i nuqtasini ham qamraydi (belgi o'zi 26px);
+   manfiy margin header balandligini o'zgartirmaydi */
+.brand img.logo-h{width:auto;height:33.4px;margin:-3.7px 0;border-radius:0}
 .brand b{font-family:var(--anton);font-size:1.3rem;letter-spacing:.03em;text-transform:uppercase}
 .brand sup{font-family:var(--mono);font-size:.6rem}
 .h-right{display:flex;align-items:center;gap:1.2rem}
@@ -272,7 +277,7 @@ section{position:relative}
 .hero-bg .col-blue::before{content:'';position:absolute;left:-40px;top:0;bottom:0;width:40px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect x='0' y='0' width='2' height='2' fill='%232B2BFF'/%3E%3Crect x='4' y='4' width='2' height='2' fill='%232B2BFF'/%3E%3C/svg%3E")}
 .hero-bg .ghost{position:absolute;left:0;right:0;top:9%;white-space:nowrap;font-family:var(--anton);
-  font-size:clamp(7rem,22vw,19rem);line-height:1;text-transform:uppercase;
+  font-size:clamp(7rem,22vw,19rem);line-height:1;
   color:transparent;-webkit-text-stroke:1.5px rgba(252,251,247,.16);animation:ghost 24s linear infinite;width:max-content}
 @keyframes ghost{to{transform:translateX(-50%)}}
 .hero h1{font-family:var(--anton);font-size:clamp(2.25rem,10.6vw,9.4rem);line-height:.95;
@@ -755,10 +760,10 @@ footer{background:var(--blk);color:var(--w);padding:clamp(60px,8vw,110px) clamp(
 
 .f-meta{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;max-width:1360px;margin:3rem auto 0;
   font-family:var(--mono);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(252,251,247,.45)}
-.f-word{font-family:var(--anton);font-size:clamp(4.6rem,17.6vw,16rem);line-height:.78;text-transform:uppercase;
-  text-align:center;margin-top:2.2rem;letter-spacing:.01em;color:var(--w);
+.f-word{font-family:var(--anton);font-size:clamp(4.6rem,17.6vw,16rem);line-height:.78;padding-bottom:.17em;
+  text-align:center;margin-top:calc(2.2rem + .11em);letter-spacing:.01em;color:var(--w);
   background:linear-gradient(180deg,var(--w) 30%,rgba(252,251,247,.06));-webkit-background-clip:text;background-clip:text;
-  -webkit-text-fill-color:transparent;transform:translateY(14%)}
+  -webkit-text-fill-color:transparent}
 
 /* ══════════ MUDDAT — va'da ══════════ */
 .dur-sec{background:var(--blk)}
@@ -791,7 +796,7 @@ footer{background:var(--blk);color:var(--w);padding:clamp(60px,8vw,110px) clamp(
    kelib chiqadi; alohida kompozit qatlam + kulrang tekislash uni o'chiradi.
    Qolgan text-shadow/filter/pseudo qatlamlar ham bu yerda bloklanadi. */
 .f-word{color:var(--w);background:none;-webkit-text-fill-color:currentColor;
-  transform:translateY(14%) translateZ(0);will-change:transform;
+  transform:translateZ(0);will-change:transform;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
   text-shadow:none;filter:none;-webkit-text-stroke:0}
 .f-word::before,.f-word::after{content:none}
@@ -840,7 +845,7 @@ body.menu-open,body.modal-open{overflow:hidden}
 <!-- PRELOADER -->
 <div id="loader" aria-hidden="true">
   <div class="l-in">
-    <div class="l-mark"><span><b style="--i:0">P</b></span><span><b style="--i:1">R</b></span><span><b style="--i:2">O</b></span><span><b style="--i:3">M</b></span><span><b style="--i:4">T</b></span><span><b style="--i:5">C</b></span><span><b style="--i:6">H</b></span><span><b style="--i:7">I</b></span><span><b class="dot" style="--i:8">.</b></span></div>
+    <div class="l-mark"><span><b style="--i:0">p</b></span><span><b style="--i:1">r</b></span><span><b style="--i:2">o</b></span><span><b style="--i:3">m</b></span><span><b style="--i:4">t</b></span><span><b style="--i:5">c</b></span><span><b style="--i:6">h</b></span><span><b style="--i:7">i</b></span><span><b class="dot" style="--i:8">.</b></span></div>
     <div class="l-meta"><span class="l-line"><i id="lBar"></i></span><span id="lCount">000</span></div>
   </div>
 </div>
@@ -852,7 +857,7 @@ body.menu-open,body.modal-open{overflow:hidden}
 
 <!-- NAV -->
 <header>
-  <a class="brand" href="#top"><img class="logo-h" src="/static/brand/promtchi-horizontal-animated.svg" alt="promtchi" width="155" height="26" decoding="async"></a>
+  <a class="brand" href="#top"><img class="logo-h" src="/static/brand/promtchi-horizontal-animated.svg?v=2" alt="promtchi" width="151" height="33" decoding="async"></a>
   <nav class="topnav" id="topNav" aria-label="Основная навигация"></nav>
   <div class="h-right">
     <nav class="lang-mini header-lang" aria-label="Язык">
@@ -869,20 +874,20 @@ body.menu-open,body.modal-open{overflow:hidden}
   <nav class="lang-mini menu-lang" aria-label="Язык">
     <a href="/uz/">UZ</a><a href="/ru/" class="on">RU</a><a href="/en/">EN</a>
   </nav>
-  <div class="m-foot"><span>Telegram — @promtchiadmin</span><span>hello@promtchi.uz</span><span>Ташкент, Узбекистан</span></div>
+  <div class="m-foot"><span>Telegram — <bdi class="bn">@promtchiadmin</bdi></span><span class="bn">hello@promtchi.uz</span><span>Ташкент, Узбекистан</span></div>
 </div>
 
 <!-- HERO -->
 <section class="hero" id="top">
   <div class="hero-bg">
     <div class="col-blue"></div>
-    <div class="ghost" aria-hidden="true">PROMTCHI — PROMTCHI — PROMTCHI — PROMTCHI — </div>
+    <div class="ghost" aria-hidden="true">promtchi — promtchi — promtchi — promtchi — </div>
   </div>
 
   <div class="badge" aria-hidden="true"><svg viewBox="0 0 160 160">
     <circle class="bc" cx="80" cy="80" r="78"/>
     <defs><path id="cp" d="M80,80 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0"/></defs>
-    <text><textPath href="#cp">MVP — 14 ДНЕЙ • PROMTCHI STUDIO • MVP — 14 ДНЕЙ •</textPath></text>
+    <text><textPath href="#cp">MVP — 14 ДНЕЙ • <tspan class="bn">promtchi</tspan> STUDIO • MVP — 14 ДНЕЙ •</textPath></text>
     <text class="star" x="80" y="90" text-anchor="middle">✦</text>
   </svg></div>
   <span class="chip c1">Быстро ⚡ 14 дней</span>
@@ -1201,12 +1206,12 @@ body.menu-open,body.modal-open{overflow:hidden}
   </div>
   <div class="f-social" id="fSocial"></div>
   <div class="f-meta">
-    <span>© 2026 promtchi®</span><span id="fClock">Ташкент — 00:00</span><span>Все права защищены</span>
+    <span>© 2026 <bdi class="bn">promtchi</bdi>®</span><span id="fClock">Ташкент — 00:00</span><span>Все права защищены</span>
     <a href="/ru/politika-konfidentsialnosti/" style="color:inherit;text-decoration:none">Политика конфиденциальности</a>
     <a href="/ru/usloviya-ispolzovaniya/" style="color:inherit;text-decoration:none">Условия использования</a>
     <button type="button" onclick="openReview()" style="background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;padding:0">Оставить отзыв (для клиентов)</button>
   </div>
-  <div class="f-word" aria-hidden="true"><span>P</span><span>R</span><span>O</span><span>M</span><span>T</span><span>C</span><span>H</span><span>I</span></div>
+  <div class="f-word" aria-hidden="true"><span>p</span><span>r</span><span>o</span><span>m</span><span>t</span><span>c</span><span>h</span><span>i</span></div>
 </footer>
 
 
@@ -1328,6 +1333,8 @@ const CONTENT_P=(async()=>{
   }catch(e){console.warn('Kontent olinmadi, lokal DEFAULTS ishlatiladi',e);}
 })();
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* brend nomi (email va @username bilan) uppercase blokda ham kichik harfda; esc()'dan KEYIN */
+const bn=h=>h.replace(/(?:[\w.+-]*@)?promtchi\w*(?:\.uz\b)?/gi,'<bdi class="bn">$&</bdi>');
 const initial=n=>(n||"?").trim().charAt(0).toUpperCase();
 /* eski (role_type'siz) kontent uchun — "Rol" matnidan taxmin qilamiz */
 function roleTypeOf(m){
@@ -1460,7 +1467,7 @@ function renderPosts(){
     const cover=p.image||(yt?`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`:'');
     return `<a class="post-row" href="/${PAGE_LANG}/blog/${esc(p.slug)}/"${cover?` data-cover="${esc(cover)}"`:''}>
       <span class="p-date">${sameDate?'':pDate(p.created_at)}</span>
-      <h3>${esc(p.title)}</h3>
+      <h3>${bn(esc(p.title))}</h3>
       <span class="arr"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>`;
   }).join('')+`<a class="post-row post-all-row" href="/${PAGE_LANG}/blog/">Все статьи
@@ -1577,7 +1584,7 @@ if(reduced)document.querySelectorAll('[data-split]').forEach(el=>el.classList.ad
   const w2=['MVP — 14 дней','Дизайн','Код','Результат','promtchi®'];
   function fill(id,words){
     const el=document.getElementById(id);
-    const set=words.map((w,i)=>`<span class="${i%2?'out':''}">${w}</span>`).join('');
+    const set=words.map((w,i)=>`<span class="${i%2?'out':''}">${bn(w)}</span>`).join('');
     el.innerHTML=set+set+set+set;
   }
   fill('mq1',w1);fill('mq2',w2);
@@ -1982,12 +1989,12 @@ function renderCases(filter){
     const featured=i===0;
     const numMatch=featured&&(c.result||'').match(/~?\d[\d.,]*\s?%|\d+x/);
     const bodyHtml=featured
-      ?`<div class="cb-left"><span class="ctag">${esc(c.cat)}</span><h3>${esc(c.title)}</h3>
+      ?`<div class="cb-left"><span class="ctag">${esc(c.cat)}</span><h3>${bn(esc(c.title))}</h3>
           <p>${esc(c.short)}</p><div class="cdur">[ ${esc(c.duration)} ]</div></div>
         <div class="cb-right">${numMatch
           ?`<b>${esc(numMatch[0].trim())}</b><small>${esc(c.result)}</small>`
           :`<a class="cb-more">Подробнее<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`}</div>`
-      :`<span class="ctag">${esc(c.cat)}</span><h3>${esc(c.title)}</h3>
+      :`<span class="ctag">${esc(c.cat)}</span><h3>${bn(esc(c.title))}</h3>
         <p>${esc(c.short)}</p><div class="cdur">[ ${esc(c.duration)} ]</div>`;
     box.insertAdjacentHTML('beforeend',
      `<a class="ccard${featured?' featured':''}" href="${href}">
@@ -2092,7 +2099,7 @@ function renderSocials(){
   document.getElementById('fSocial').innerHTML=list.map(s=>{
     const ext=/^https?:/i.test(s.url)?' target="_blank" rel="noopener"':'';
     return `<a href="${esc(s.url)}"${ext} aria-label="${esc(s.name)}" title="${esc(s.name)}">
-      ${icon(s.icon)}<span>${esc(s.name)}</span></a>`;
+      ${icon(s.icon)}<span>${bn(esc(s.name))}</span></a>`;
   }).join('');
 }
 /* Organization schema — statik HTML'dagi <script id="orgSchema"> faqat
@@ -2102,7 +2109,7 @@ function renderSocials(){
 function renderFaq(){
   const list=(DATA.faq&&DATA.faq.length)?DATA.faq:DEFAULTS.faq;
   document.getElementById('faqList').innerHTML=list.map(f=>
-    `<div class="fitem in"><button class="fq"><span>${esc(f.question)}</span><span class="fx"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
+    `<div class="fitem in"><button class="fq"><span>${bn(esc(f.question))}</span><span class="fx"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
       <div class="fa"><p>${esc(f.answer)}</p></div></div>`).join('');
 }
 function renderStats(){
@@ -2189,6 +2196,6 @@ document.getElementById('contactForm').addEventListener('submit',async e=>{
 });
 
 </script>
-<script src="/static/winter.js?v=11" defer></script>
+<script src="/static/winter.js?v=12" defer></script>
 </body>
 </html>

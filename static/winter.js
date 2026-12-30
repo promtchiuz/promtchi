@@ -129,8 +129,10 @@
       if (!hat) return;
       var r = logo.getBoundingClientRect();
       var vis = r.width > 0 && r.bottom > 0;
-      var h = Math.max(19, r.height * 1.1), w = h * 64 / 56;
-      var x = Math.round(r.left - w * 0.2), y = Math.round(r.top - h * 0.6);
+      // logo SVG'da tepa/pastda p dumi va i nuqtasi uchun joy bor — qalpoq faqat belgiga (1760/2260) moslanadi
+      var lh = logo.classList.contains('logo-h') ? r.height * 1760 / 2260 : r.height, lt = r.top + (r.height - lh) / 2;
+      var h = Math.max(19, lh * 1.1), w = h * 64 / 56;
+      var x = Math.round(r.left - w * 0.2), y = Math.round(lt - h * 0.6);
       var k = x + ',' + y + ',' + w + vis;
       if (k === hatKey) return; hatKey = k;
       hat.style.width = w + 'px'; hat.style.height = h + 'px';
@@ -987,10 +989,10 @@
         b.beginPath(); b.moveTo(31, -89); b.lineTo(37, -89); b.lineTo(47, -79); b.lineTo(37, -69); b.lineTo(31, -69); b.lineTo(41, -79); b.closePath(); b.fill();
         b.fillRect(46, -72.5, 11, 3.5);
         b.fillStyle = '#EEEEE6'; b.textBaseline = 'alphabetic';
-        b.font = '25px ' + BRAND_FONT; b.fillText('PROMTCHI', 62, -69);
+        b.font = '25px ' + BRAND_FONT; b.fillText('promtchi', 62, -69);
         b.font = '600 5.6px ' + SITE_FONT; b.fillStyle = 'rgba(238,238,230,.72)';
         try { b.letterSpacing = '1px'; } catch (e) {}
-        b.fillText('QISHKI XIZMAT  ·  PROMTCHI.UZ', 62.5, -61.6);
+        b.fillText('QISHKI XIZMAT  ·  promtchi.uz', 62.5, -61.6);
         try { b.letterSpacing = '0px'; } catch (e) {}
         b.fillStyle = '#D9FF3F'; b.font = '8.5px ' + BRAND_FONT; b.fillText('>_ P-01', 226, -62);
         b.restore();

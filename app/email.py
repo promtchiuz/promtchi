@@ -55,7 +55,7 @@ def _template(title: str, body_html: str, button_url: str, button_text: str) -> 
     <img src="{logo}" width="56" height="56" alt="promtchi" style="border-radius:14px;display:block">
   </td></tr>
   <tr><td style="background:#F3EFE6;border-radius:20px;padding:40px 32px;font-family:Arial,Helvetica,sans-serif">
-    <div style="font-weight:900;font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:#FF4B2E;margin-bottom:14px">
+    <div style="font-weight:900;font-size:12px;letter-spacing:.25em;color:#FF4B2E;margin-bottom:14px">
       promtchi&reg;
     </div>
     <h1 style="font-size:22px;line-height:1.35;margin:0 0 16px;color:#0B0B0E">{title}</h1>

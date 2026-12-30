@@ -55,6 +55,7 @@ _SKIP = (
     r"|(?<![\w<])/[\w-]+(?:/[\w.%-]*)+"
     r"|\b[\w-]+(?:\.[\w-]+)*\.(?:uz|com|ru|org|net|io|me|ai|dev|app|png|jpe?g|webp|svg|js|css|html)\b"
     r"|\bChindan Group\b"
+    r"|&[mn]dash;"  # HTML belgisi: "sh" harfiy birikma emas
 )
 _TOKEN_RE = re.compile(rf"(?P<skip>{_SKIP})|(?P<word>(?:[A-Za-z]|(?<=[A-Za-z]){_APOS})+)")
 
